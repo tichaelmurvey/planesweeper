@@ -21,11 +21,20 @@
         </div>
 
         <div id="window_menu">
-            <button onclick="enableDropdown()" style="cursor: pointer;" id="difficulty_button"><u>G</u>ame</button>
-            <div id="difficulty_dropdown" class="dropdown-content">
-                <button onclick="setDifficulty(difficulty_presets.easy)">Easy</button>
-                <button onclick="setDifficulty(difficulty_presets.intermediate)">Intermediate</button>
-                <button onclick="setDifficulty(difficulty_presets.expert)">Expert</button>
+            <div class="menu-item">
+                <button onclick="enableDropdown()" style="cursor: pointer;" id="difficulty_button"><u>G</u>ame</button>
+                <div id="difficulty_dropdown" class="dropdown-content">
+                    <button onclick="setDifficulty(difficulty_presets.easy)">Easy</button>
+                    <button onclick="setDifficulty(difficulty_presets.intermediate)">Intermediate</button>
+                    <button onclick="setDifficulty(difficulty_presets.expert)">Expert</button>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <button onclick="enableTilingDropdown()" style="cursor: pointer;" id="tiling_button"><u>T</u>iling</button>
+                <div id="tiling_dropdown" class="dropdown-content">
+                    <button onclick="setTiling('triangle')">Triangle</button>
+                </div>
             </div>
 
             <!-- <button onclick="toggleHelp()" style="cursor: help;"><u>H</u>elp</button> -->

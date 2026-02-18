@@ -173,10 +173,24 @@ function displayTime() {
 }
 
 /**
+ * Closes all dropdown menus except the given one
+ * @param {Element} except dropdown element to leave untouched
+ */
+function closeOtherDropdowns(except) {
+    let dropdowns = document.getElementsByClassName("dropdown-content")
+    for (let i = 0; i < dropdowns.length; i++) {
+        if (dropdowns[i] !== except) {
+            dropdowns[i].classList.remove("show")
+        }
+    }
+}
+
+/**
  * Opens a dropdown for selecting difficulty
  */
 function enableDropdown() {
     let dropdown = document.getElementById("difficulty_dropdown")
+    closeOtherDropdowns(dropdown)
     dropdown.classList.toggle("show")
     let buttons = dropdown.querySelectorAll("button")
     for (const i in buttons) {
@@ -199,11 +213,40 @@ function enableDropdown() {
 }
 
 /**
+ * Opens a dropdown for selecting the tiling mode
+ */
+function enableTilingDropdown() {
+    let dropdown = document.getElementById("tiling_dropdown")
+    closeOtherDropdowns(dropdown)
+    dropdown.classList.toggle("show")
+    let buttons = dropdown.querySelectorAll("button")
+    for (const i in buttons) {
+        if (Object.hasOwnProperty.call(buttons, i)) {
+            const element = buttons[i]
+            if (element.innerHTML.toLowerCase() == tiling) {
+                element.classList.add("checkmark")
+            } else {
+                element.classList.remove("checkmark")
+            }
+        }
+    }
+}
+
+/**
+ * Sets the tiling mode and resets the game
+ * @param {string} name tiling mode name (e.g. 'triangle')
+ */
+function setTiling(name) {
+    tiling = name
+    resetGame()
+}
+
+/**
  * Close the dropdown if the user clicks outside of it
  * Source: https://www.w3schools.com/howto/howto_js_dropdown.asp
  */
 window.onclick = function (event) {
-    if (!event.target.matches('#difficulty_button')) {
+    if (!event.target.matches('#difficulty_button') && !event.target.matches('#tiling_button')) {
         let dropdowns = document.getElementsByClassName("dropdown-content")
         for (let i = 0; i < dropdowns.length; i++) {
             let openDropdown = dropdowns[i]

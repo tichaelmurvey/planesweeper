@@ -23,6 +23,7 @@ let difficulty_presets = {
 }
 
 let difficulty = difficulty_presets.easy
+let tiling = 'triangle'
 let playing = true
 let firstClick = true
 let wifemode = false
