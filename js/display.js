@@ -2,6 +2,42 @@
 const TILE_W = 32  // full base width of each triangle
 const TILE_H = 28  // height of each triangle
 
+// Hexagon tile dimensions (pointy-top orientation)
+const HEX_R = 18           // circumradius (center to corner)
+const HEX_W = HEX_R * Math.sqrt(3)   // width between flat sides
+const HEX_H = HEX_R * 2              // height between pointy tips
+// Hex centers are spaced HEX_W apart horizontally, HEX_H*0.75 apart vertically
+
+/**
+ * Computes the six corner points of a pointy-top hexagonal tile.
+ * Uses odd-row offset layout: odd rows are shifted right by HEX_W/2.
+ * @param {int} row
+ * @param {int} col
+ * @returns {Array} array of [x, y] pairs for the 6 corners
+ */
+function hexTilePoints(row, col) {
+    const cx = col * HEX_W + (row % 2 === 1 ? HEX_W / 2 : 0) + HEX_W / 2
+    const cy = row * HEX_H * 0.75 + HEX_R
+    const pts = []
+    for (let i = 0; i < 6; i++) {
+        const angle = Math.PI / 180 * (60 * i - 30)
+        pts.push([cx + HEX_R * Math.cos(angle), cy + HEX_R * Math.sin(angle)])
+    }
+    return pts
+}
+
+/**
+ * Computes the center of a hexagonal tile.
+ * @param {int} row
+ * @param {int} col
+ * @returns {Array} [cx, cy]
+ */
+function hexTileCentroid(row, col) {
+    const cx = col * HEX_W + (row % 2 === 1 ? HEX_W / 2 : 0) + HEX_W / 2
+    const cy = row * HEX_H * 0.75 + HEX_R
+    return [cx, cy]
+}
+
 /**
  * Computes the three corner points of a triangular tile.
  * Tiles alternate up (▲) and down (▽) based on (row+col) % 2.
@@ -51,8 +87,14 @@ function displayGrid() {
     const svg = document.getElementById('grid')
     svg.innerHTML = ""
 
-    const svgW = (difficulty.cols + 1) * (TILE_W / 2)
-    const svgH = difficulty.rows * TILE_H
+    let svgW, svgH
+    if (tiling === 'hexagon') {
+        svgW = difficulty.cols * HEX_W + HEX_W / 2 + 1
+        svgH = difficulty.rows * HEX_H * 0.75 + HEX_H * 0.25 + 1
+    } else {
+        svgW = (difficulty.cols + 1) * (TILE_W / 2)
+        svgH = difficulty.rows * TILE_H
+    }
     svg.setAttribute("width", svgW)
     svg.setAttribute("height", svgH)
     svg.setAttribute("viewBox", "0 0 " + svgW + " " + svgH)
@@ -62,9 +104,9 @@ function displayGrid() {
     for (let i = 0; i < difficulty.rows; i++) {
         for (let j = 0; j < difficulty.cols; j++) {
             const cell = grid[i][j]
-            const pts = tilePoints(i, j)
+            const pts = tiling === 'hexagon' ? hexTilePoints(i, j) : tilePoints(i, j)
             const pointsStr = pts.map(p => p[0] + "," + p[1]).join(" ")
-            const [cx, cy] = tileCentroid(i, j)
+            const [cx, cy] = tiling === 'hexagon' ? hexTileCentroid(i, j) : tileCentroid(i, j)
 
             // Create a group for this tile
             const g = document.createElementNS(NS, "g")

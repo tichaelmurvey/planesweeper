@@ -1,9 +1,29 @@
-# Minesweeper Clone
+# Minesweeper — Multi-Tiling Edition
 
-This is a Windows XP Minesweeper clone written in JavaScript.
+Play Minesweeper in different tilings of the plane!
 
-Go to the [website](https://urluur.github.io/minesweeper-js/) and start playing.
+Environment based on [urluur/minesweeper-js](https://github.com/urluur/minesweeper-js).
 
-![screenshot](https://github.com/urluur/minesweeper-js/blob/main/img/screenshot.png?raw=true)
+## Tiling modes
 
-Click to reveal what's under a tile or right click to mark where you think is a mine.
+- **Triangle** — tiles alternate between upward (▲) and downward (▽) pointing triangles, each with 3 neighbors
+- **Hexagon** — pointy-top hexagons in an offset grid, each with 6 neighbors
+
+## How to play
+
+- Click a tile to reveal it
+- If the tile is empty, the number shown indicates how many neighboring tiles contain mines
+- Right-click a tile to place or remove a flag
+- Clear all non-mine tiles to win
+
+## Difficulty
+
+| Level        | Grid    | Mines |
+| ------------ | ------- | ----- |
+| Easy         | 9 × 9   | 10    |
+| Intermediate | 16 × 16 | 40    |
+| Expert       | 16 × 30 | 99    |
+
+## Implementation
+
+Pure HTML, CSS, and JavaScript — no dependencies. The game grid is rendered as an SVG, with polygon geometry and neighbor adjacency computed per tiling mode.

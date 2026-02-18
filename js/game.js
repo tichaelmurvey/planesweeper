@@ -26,7 +26,6 @@ let difficulty = difficulty_presets.easy
 let tiling = 'triangle'
 let playing = true
 let firstClick = true
-let wifemode = false
 
 /**
  * Sets difficulty of the game.
@@ -104,18 +103,49 @@ function placeMines() {
  * @param {int} row
  * @param {int} col
  */
-function getNeighbors(row, col) {
+function getNeighborsTriangle(row, col) {
     let neighbors = []
     if (col > 0) neighbors.push([row, col - 1])
     if (col < difficulty.cols - 1) neighbors.push([row, col + 1])
     if ((row + col) % 2 === 0) {
-        // Up-triangle: third neighbor is below
         if (row < difficulty.rows - 1) neighbors.push([row + 1, col])
     } else {
-        // Down-triangle: third neighbor is above
         if (row > 0) neighbors.push([row - 1, col])
     }
     return neighbors
+}
+
+/**
+ * Returns the list of valid [row, col] neighbors for a hexagonal tile.
+ * Uses odd-row offset layout: odd rows are shifted right by half a hex.
+ * Each hex has up to 6 neighbors.
+ * @param {int} row
+ * @param {int} col
+ */
+function getNeighborsHex(row, col) {
+    const oddRow = row % 2 === 1
+    const candidates = [
+        [row,     col - 1],                      // left
+        [row,     col + 1],                      // right
+        [row - 1, col + (oddRow ? 1 : 0)],       // upper-right
+        [row - 1, col + (oddRow ? 0 : -1)],      // upper-left
+        [row + 1, col + (oddRow ? 1 : 0)],       // lower-right
+        [row + 1, col + (oddRow ? 0 : -1)],      // lower-left
+    ]
+    return candidates.filter(([r, c]) =>
+        r >= 0 && r < difficulty.rows && c >= 0 && c < difficulty.cols
+    )
+}
+
+/**
+ * Returns neighbors for the current tiling mode.
+ * @param {int} row
+ * @param {int} col
+ */
+function getNeighbors(row, col) {
+    return tiling === 'hexagon'
+        ? getNeighborsHex(row, col)
+        : getNeighborsTriangle(row, col)
 }
 
 /**
@@ -157,10 +187,6 @@ function clickSquare(x, y) {
  */
 function clickButton(x, y) {
     if (firstClick) {
-        while (wifemode != grid[x][y].isMine) {
-            createGrid()
-            placeMines()
-        }
         countNeighborMines()
         updateFlagCounter()
         displayGrid()
@@ -283,15 +309,6 @@ function updateFlagCounter() {
     for (let i = 0; i < 3; i++) {
         document.getElementById("flags" + i).src = "img/digits/digit" + mines[i] + ".png"
     }
-}
-
-/**
- * Toggles whether the game is impossible to win
- */
-function wifeMode() {
-    wifemode = !wifemode
-    let newMessage = "Wife mode: " + (wifemode ? "ON" : "OFF")
-    document.getElementById("wifemode").innerText = newMessage
 }
 
 /**
