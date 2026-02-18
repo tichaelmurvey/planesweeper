@@ -1,60 +1,136 @@
+// Triangle tile dimensions
+const TILE_W = 32  // full base width of each triangle
+const TILE_H = 28  // height of each triangle
+
 /**
- * Displays the game grid
- * Should be called on every change in the grid
+ * Computes the three corner points of a triangular tile.
+ * Tiles alternate up (▲) and down (▽) based on (row+col) % 2.
+ * @param {int} row
+ * @param {int} col
+ * @returns {Array} array of [x, y] pairs for the 3 corners
+ */
+function tilePoints(row, col) {
+    const left = col * (TILE_W / 2)
+    const top = row * TILE_H
+    if ((row + col) % 2 === 0) {
+        // Up-pointing triangle ▲
+        return [
+            [left + TILE_W / 2, top],          // apex
+            [left,              top + TILE_H],  // bottom-left
+            [left + TILE_W,     top + TILE_H],  // bottom-right
+        ]
+    } else {
+        // Down-pointing triangle ▽
+        return [
+            [left,              top],            // top-left
+            [left + TILE_W,     top],            // top-right
+            [left + TILE_W / 2, top + TILE_H],  // bottom apex
+        ]
+    }
+}
+
+/**
+ * Computes the centroid (visual center) of a triangular tile.
+ * @param {int} row
+ * @param {int} col
+ * @returns {Array} [cx, cy]
+ */
+function tileCentroid(row, col) {
+    const pts = tilePoints(row, col)
+    return [
+        (pts[0][0] + pts[1][0] + pts[2][0]) / 3,
+        (pts[0][1] + pts[1][1] + pts[2][1]) / 3,
+    ]
+}
+
+/**
+ * Displays the game grid as an SVG of triangular tiles.
+ * Should be called on every change in the grid.
  */
 function displayGrid() {
-    let table = document.getElementById('grid')
+    const svg = document.getElementById('grid')
+    svg.innerHTML = ""
 
-    // clear the table
-    if (table.hasChildNodes) {
-        table.innerHTML = ""
-    }
+    const svgW = (difficulty.cols + 1) * (TILE_W / 2)
+    const svgH = difficulty.rows * TILE_H
+    svg.setAttribute("width", svgW)
+    svg.setAttribute("height", svgH)
+    svg.setAttribute("viewBox", "0 0 " + svgW + " " + svgH)
+
+    const NS = "http://www.w3.org/2000/svg"
 
     for (let i = 0; i < difficulty.rows; i++) {
-        let t_row = document.createElement('tr')
         for (let j = 0; j < difficulty.cols; j++) {
-            let t_data = document.createElement('td')
-            let button = document.createElement('button')
+            const cell = grid[i][j]
+            const pts = tilePoints(i, j)
+            const pointsStr = pts.map(p => p[0] + "," + p[1]).join(" ")
+            const [cx, cy] = tileCentroid(i, j)
 
-            button.classList.add("field_button")
+            // Create a group for this tile
+            const g = document.createElementNS(NS, "g")
+
+            // Draw the polygon
+            const poly = document.createElementNS(NS, "polygon")
+            poly.setAttribute("points", pointsStr)
+
+            if (cell.isClicked) {
+                if (cell.isMine) {
+                    poly.setAttribute("class", cell.isExplodedMine ? "tile-exploded" : "tile-mine")
+                } else {
+                    poly.setAttribute("class", "tile-revealed")
+                }
+            } else if (cell.isFlagged) {
+                poly.setAttribute("class", "tile-flagged")
+            } else {
+                poly.setAttribute("class", "tile-unrevealed")
+            }
+
+            // Set event handlers
             if (playing) {
-                button.setAttribute("onclick", "clickButton(" + i + ", " + j + ")")
-                button.setAttribute("oncontextmenu", "flagButton(" + i + ", " + j + "); return false;")
-                button.setAttribute("onmousedown", 'smiley("img/wow.png")')
-                button.setAttribute("onmouseup", 'smiley("img/ok.png")')
+                g.setAttribute("onclick", "clickButton(" + i + "," + j + ")")
+                g.setAttribute("oncontextmenu", "flagButton(" + i + "," + j + "); return false;")
+                g.setAttribute("onmousedown", 'smiley("img/wow.png")')
+                g.setAttribute("onmouseup", 'smiley("img/ok.png")')
+                g.style.cursor = "pointer"
             }
 
-            if (grid[i][j].isFlagged) {
-                button.classList.add("field_button_flagged")
+            g.appendChild(poly)
+
+            // Add icon/number overlay
+            if (cell.isClicked && cell.isMine) {
+                // Mine icon
+                const img = document.createElementNS(NS, "image")
+                img.setAttribute("href", "img/mine.png")
+                img.setAttribute("width", "14")
+                img.setAttribute("height", "14")
+                img.setAttribute("x", cx - 7)
+                img.setAttribute("y", cy - 7)
+                img.setAttribute("style", "pointer-events: none;")
+                g.appendChild(img)
+            } else if (cell.isFlagged && !cell.isClicked) {
+                // Flag icon
+                const img = document.createElementNS(NS, "image")
+                img.setAttribute("href", "img/flag.png")
+                img.setAttribute("width", "14")
+                img.setAttribute("height", "14")
+                img.setAttribute("x", cx - 7)
+                img.setAttribute("y", cy - 7)
+                img.setAttribute("style", "pointer-events: none;")
+                g.appendChild(img)
+            } else if (cell.isClicked && !cell.isMine && cell.numNeighborMines > 0) {
+                // Number image
+                const img = document.createElementNS(NS, "image")
+                img.setAttribute("href", "img/num_of_neighbors/open" + cell.numNeighborMines + ".png")
+                img.setAttribute("width", "16")
+                img.setAttribute("height", "16")
+                img.setAttribute("x", cx - 8)
+                img.setAttribute("y", cy - 8)
+                img.setAttribute("style", "pointer-events: none;")
+                g.appendChild(img)
             }
 
-            if (grid[i][j].isClicked) {
-                if (grid[i][j].isMine) {
-                    button.classList.add("field_button")
-                    button.classList.add("field_button_mine")
-                    if (grid[i][j].isExplodedMine) {
-                        button.setAttribute("style", "background-color: red")
-                    }
-                }
-                else if (grid[i][j].numNeighborMines == 0) {
-                    button.classList.remove("field_button")
-                    button.classList.add("field_button_empty")
-
-                }
-                if (grid[i][j].numNeighborMines > 0) {
-                    button.classList.remove("field_button")
-                    // add picture to button
-                    let img = document.createElement('img')
-                    img.src = "img/num_of_neighbors/open" + grid[i][j].numNeighborMines + ".png"
-                    button.classList.add("field_button_img")
-                    button.appendChild(img)
-                }
-            }
-
-            t_data.appendChild(button)
-            t_row.appendChild(t_data)
+            svg.appendChild(g)
         }
-        table.appendChild(t_row)
     }
 }
 

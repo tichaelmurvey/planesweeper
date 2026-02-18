@@ -14,14 +14,10 @@
 
         <div id="window_top">
             <img id="icon" src="favicon.ico">
-
-            <img onclick="closeWindow()" id="cross" class="window_button" src="img/window_close.png">
-            <img class="window_button" src="img/window_maximize.png">
+            <p class="window_title">Minesweeper</p>
             <img onclick="toggleWindowVisibility()" id="minimize" class="window_button" src="img/window_minimize.png">
-
-            <p class="window_title">
-                Minesweeper
-            </p>
+            <img class="window_button" src="img/window_maximize.png">
+            <img onclick="closeWindow()" id="cross" class="window_button" src="img/window_close.png">
         </div>
 
         <div id="window_menu">
@@ -32,7 +28,7 @@
                 <button onclick="setDifficulty(difficulty_presets.expert)">Expert</button>
             </div>
 
-            <button onclick="toggleHelp()" style="cursor: help;"><u>H</u>elp</button>
+            <!-- <button onclick="toggleHelp()" style="cursor: help;"><u>H</u>elp</button> -->
         </div>
 
         <div id="white_margin">
@@ -56,7 +52,7 @@
                     </div>
                 </div>
 
-                <table id="grid"></table>
+                <svg id="grid"></svg>
 
                 <script src="js/display.js"></script>
             </div>
@@ -66,30 +62,29 @@
     <div id="get_help" class="hidden">
         <div id="help_top">
             <img id="icon" src="favicon.ico">
+            <p class="window_title">Help</p>
             <img onclick="toggleHelp()" id="help_cross" class="window_button" src="img/window_close.png">
-            <p class="window_title">
-                Help
-            </p>
         </div>
 
         <div id="instructions">
             <h3 style="margin-top: 1px; margin-bottom: 0px;">Instructions</h3>
             <ul>
                 <li>
-                    The objective of Minesweeper is to clear a rectangular board containing hidden "mines" or bombs
+                    The objective of Minesweeper is to clear a board of triangular tiles containing hidden "mines" or
+                    bombs
                     without detonating any of them.
                 </li>
                 <li>
-                    To start, click on any square on the board. If that square contains a mine, the game is over. If it
-                    does not contain a mine, a number will appear indicating how many mines are in the eight adjacent
-                    squares.
+                    To start, click on any tile on the board. If that tile contains a mine, the game is over. If it
+                    does not contain a mine, a number will appear indicating how many mines are in the 3 adjacent
+                    triangles.
                 </li>
                 <li>
-                    Use the numbers to deduce the location of mines. For example, if a square has a "1" on it, there is
-                    one mine in one of the eight squares around it.
+                    Use the numbers to deduce the location of mines. For example, if a tile has a "1" on it, there is
+                    one mine in one of the 3 triangles adjacent to it.
                 </li>
                 <li>
-                    Right-click on a square to flag it if you think it contains a mine. Right-click again to unflag it.
+                    Right-click on a tile to flag it if you think it contains a mine. Right-click again to unflag it.
                 </li>
                 <li>
                     The game is won when all non-mine squares have been cleared.

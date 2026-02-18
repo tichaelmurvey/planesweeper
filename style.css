@@ -52,19 +52,24 @@ li {
 #help_top {
     background-image: url('img/taskbar_middle.png');
     color: rgb(235, 232, 218);
-    padding: 5px;
-    height: 20px;
+    padding: 3px 5px;
+    display: flex;
+    align-items: center;
+    min-height: 20px;
+    box-sizing: border-box;
 }
 
 #icon {
     max-width: 20px;
     margin-right: 5px;
-    margin-top: 1px;
-    float: left;
+    flex-shrink: 0;
 }
 
 .window_title {
-    margin: 1px;
+    margin: 0;
+    flex: 1;
+    font-size: small;
+    white-space: nowrap;
 }
 
 #window_menu {
@@ -89,14 +94,13 @@ li {
 }
 
 .window_button {
-    float: right;
-    margin-top: -3px;
-    height: 25px;
+    height: 22px;
+    flex-shrink: 0;
 }
 
 #cross,
 #help_cross {
-    margin-right: -3px;
+    margin-right: -2px;
 }
 
 
@@ -166,13 +170,43 @@ li {
 }
 
 #grid {
+    display: block;
+    margin-top: 5px;
     border-top: solid rgb(117, 117, 117) 2px;
     border-left: solid rgb(117, 117, 117) 2px;
     border-bottom: solid white 2px;
     border-right: solid white 2px;
-    border-collapse: collapse;
-    width: 100%;
-    margin-top: 5px;
+}
+
+/* Triangular tile polygon states */
+.tile-unrevealed {
+    fill: rgb(192, 192, 192);
+    stroke: rgb(117, 117, 117);
+    stroke-width: 1;
+}
+
+.tile-flagged {
+    fill: rgb(192, 192, 192);
+    stroke: rgb(117, 117, 117);
+    stroke-width: 1;
+}
+
+.tile-revealed {
+    fill: rgb(169, 169, 169);
+    stroke: rgb(117, 117, 117);
+    stroke-width: 0.5;
+}
+
+.tile-mine {
+    fill: rgb(192, 192, 192);
+    stroke: rgb(117, 117, 117);
+    stroke-width: 0.5;
+}
+
+.tile-exploded {
+    fill: red;
+    stroke: rgb(117, 117, 117);
+    stroke-width: 0.5;
 }
 
 /* common for all buttons on the field */

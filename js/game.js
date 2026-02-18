@@ -96,28 +96,37 @@ function placeMines() {
 }
 
 /**
+ * Returns the list of valid [row, col] neighbors for a triangular tile.
+ * Tiles alternate between up-pointing (▲) and down-pointing (▽) triangles.
+ * Up-triangle at (row, col): (row+col) % 2 === 0 — neighbors: left, right, below.
+ * Down-triangle at (row, col): (row+col) % 2 === 1 — neighbors: left, right, above.
+ * @param {int} row
+ * @param {int} col
+ */
+function getNeighbors(row, col) {
+    let neighbors = []
+    if (col > 0) neighbors.push([row, col - 1])
+    if (col < difficulty.cols - 1) neighbors.push([row, col + 1])
+    if ((row + col) % 2 === 0) {
+        // Up-triangle: third neighbor is below
+        if (row < difficulty.rows - 1) neighbors.push([row + 1, col])
+    } else {
+        // Down-triangle: third neighbor is above
+        if (row > 0) neighbors.push([row - 1, col])
+    }
+    return neighbors
+}
+
+/**
  * Counts how many neighbors of a square are mines
  */
 function countNeighborMines() {
     for (let i = 0; i < difficulty.rows; i++) {
         for (let j = 0; j < difficulty.cols; j++) {
             if (!grid[i][j].isMine) {
-                let neighbors = 0
-                for (let i_offset = -1; i_offset < 2; i_offset++) {
-                    for (let j_offset = -1; j_offset < 2; j_offset++) {
-                        if (
-                            i + i_offset >= 0 &&
-                            i + i_offset < difficulty.rows &&
-                            j + j_offset >= 0 &&
-                            j + j_offset < difficulty.cols
-                        ) {
-                            if (grid[i + i_offset][j + j_offset].isMine) {
-                                neighbors++
-                            }
-                        }
-                    }
-                }
-                grid[i][j].numNeighborMines = neighbors
+                grid[i][j].numNeighborMines = getNeighbors(i, j).filter(
+                    ([r, c]) => grid[r][c].isMine
+                ).length
             }
         }
     }
@@ -125,28 +134,16 @@ function countNeighborMines() {
 
 /**
  * Reveals what's under a square
- * @param {int} x horizontal position of the square
- * @param {int} y vertical position of the square
+ * @param {int} x row position of the square
+ * @param {int} y col position of the square
  */
 function clickSquare(x, y) {
     let square = grid[x][y]
     if (!square.isClicked && !square.isFlagged) {
-        square.isFlagged = false
         square.isClicked = true
-        if (square.numNeighborMines == 0) {
-            for (let i_offset = -1; i_offset < 2; i_offset++) {
-                for (let j_offset = -1; j_offset < 2; j_offset++) {
-                    if (
-                        x + i_offset >= 0 &&
-                        x + i_offset < difficulty.rows &&
-                        y + j_offset >= 0 &&
-                        y + j_offset < difficulty.cols
-                    ) {
-                        if (!square.isFlagged && !square.isMine) {
-                            clickSquare(x + i_offset, y + j_offset)
-                        }
-                    }
-                }
+        if (square.numNeighborMines === 0 && !square.isMine) {
+            for (let [nx, ny] of getNeighbors(x, y)) {
+                clickSquare(nx, ny)
             }
         }
     }
