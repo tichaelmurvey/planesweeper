@@ -1,9 +1,9 @@
-# Minesweeper Clone
+# Planesweeper
 
-This is a Windows XP Minesweeper clone written in JavaScript.
+This is a version of Minesweeper which can be played using triangular or hexagonal cells.
 
-Go to the [website](https://urluur.github.io/minesweeper-js/) and start playing.
+Try it here: https://tichaelmurvey.github.io/planesweeper/
 
-![screenshot](https://github.com/urluur/minesweeper-js/blob/main/img/screenshot.png?raw=true)
+Made for a Game Jam as part of [Recurse Center](https://www.recurse.com/).
 
-Click to reveal what's under a tile or right click to mark where you think is a mine.
+Textures and interface borrowed from [this beautiful original](https://github.com/urluur/minesweeper-js).
